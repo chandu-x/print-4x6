@@ -226,12 +226,12 @@ kbd { font: inherit; font-size: 12px; border: 1px solid var(--card-b); border-bo
   .hint { display: none; }
 }
 
-/* ---------- phones / narrow windows: stack, keep Download always reachable ---------- */
+/* ---------- phones / narrow windows: stack, download scrolls with content ---------- */
 @media (max-width: 880px) {
-  body { padding-bottom: 88px; }
-  .actions { display: contents; }
-  #downloadBtn { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); width: auto; z-index: 30; box-shadow: 0 10px 30px rgba(47, 125, 79, .45); }
-  .actions-row { margin-top: 14px; }
+  body { padding-bottom: 24px; }
+  .actions { display: grid; gap: 8px; margin-top: 16px; }
+  #downloadBtn { position: static; width: 100%; box-shadow: 0 8px 24px rgba(47, 125, 79, .4); }
+  .actions-row { margin-top: 0; }
   .result-top { grid-template-columns: minmax(110px, 36%) 1fr; }
 }
 @media (max-width: 420px) {
