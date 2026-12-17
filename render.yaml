@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: print-4x6
+    runtime: static
+    buildCommand: echo "Static site; no build required"
+    staticPublishPath: .

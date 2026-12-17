@@ -1,0 +1,13 @@
+{
+  "name": "print-4x6",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Crop any photo to a 4x6 portrait and compress it under 2 MB, in the browser.",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test tests/e2e.test.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}
