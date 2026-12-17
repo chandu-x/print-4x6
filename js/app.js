@@ -336,18 +336,59 @@
   const pointers = new Map();
   let lastPinch = 0;
 
+  // On mobile (touch), detect scroll intent: if the first few pixels of a single-finger
+  // drag are more vertical than horizontal, release pointer capture and let the page scroll.
+  const SCROLL_THRESHOLD = 8; // px before we decide direction
+  const pendingPointers = new Map(); // pointerId -> {x, y, decided}
+
   el.stage.addEventListener('pointerdown', (e) => {
     if (!state.src) return;
-    el.stage.setPointerCapture(e.pointerId);
-    pointers.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
+    // For touch events, defer capture until we know the direction
+    if (e.pointerType === 'touch') {
+      pendingPointers.set(e.pointerId, { x: e.clientX, y: e.clientY, decided: false });
+      pointers.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
+      if (pointers.size === 2) {
+        // Pinch: capture both immediately
+        pendingPointers.forEach((_, id) => {
+          try { el.stage.setPointerCapture(id); } catch (_) {}
+          const pp = pendingPointers.get(id);
+          if (pp) pp.decided = true;
+        });
+        lastPinch = pinchDistance();
+      }
+    } else {
+      el.stage.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
+      if (pointers.size === 2) lastPinch = pinchDistance();
+    }
     el.stage.classList.add('dragging');
-    if (pointers.size === 2) lastPinch = pinchDistance();
     el.stage.focus({ preventScroll: true });
   });
 
   el.stage.addEventListener('pointermove', (e) => {
     const p = pointers.get(e.pointerId);
     if (!p || !state.src) return;
+
+    // Touch direction detection for single-finger drags
+    if (e.pointerType === 'touch' && pointers.size === 1) {
+      const pp = pendingPointers.get(e.pointerId);
+      if (pp && !pp.decided) {
+        const dx = Math.abs(e.clientX - pp.x);
+        const dy = Math.abs(e.clientY - pp.y);
+        if (dx < SCROLL_THRESHOLD && dy < SCROLL_THRESHOLD) return; // not enough movement yet
+        if (dy > dx) {
+          // Vertical swipe — let the page scroll, don't capture
+          pointers.delete(e.pointerId);
+          pendingPointers.delete(e.pointerId);
+          el.stage.classList.remove('dragging');
+          return;
+        }
+        // Horizontal swipe — capture and pan
+        try { el.stage.setPointerCapture(e.pointerId); } catch (_) {}
+        pp.decided = true;
+      }
+    }
+
     const nx = e.offsetX, ny = e.offsetY;
     if (pointers.size === 1) {
       panBy(nx - p.x, ny - p.y);
@@ -366,6 +407,7 @@
 
   function endPointer(e) {
     pointers.delete(e.pointerId);
+    pendingPointers.delete(e.pointerId);
     if (!pointers.size) el.stage.classList.remove('dragging');
     lastPinch = pointers.size === 2 ? pinchDistance() : 0;
   }
