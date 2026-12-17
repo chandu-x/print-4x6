@@ -92,7 +92,8 @@ h1 { font-size: clamp(28px, 5vw, 46px); line-height: 1.1; margin: 10px 0 12px; l
 .tool:hover { border-color: var(--accent); }
 
 .stage-wrap { position: relative; width: 100%; height: clamp(380px, 68vh, 640px); border-radius: 14px; overflow: hidden; background: #efe8d6; background-image: conic-gradient(#f4eedd 25%, #ebe3cd 0 50%, #f4eedd 0 75%, #ebe3cd 0); background-size: 24px 24px; }
-#stage { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#stage { width: 100%; height: 100%; display: block; touch-action: pan-y pinch-zoom; cursor: grab; }
+@media (max-width: 880px) { #stage { touch-action: pan-y pinch-zoom; } }
 #stage.dragging { cursor: grabbing; }
 
 .busy { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 12px; background: rgba(250, 246, 236, .85); color: var(--text); font-weight: 600; backdrop-filter: blur(3px); text-align: center; padding: 20px; }
